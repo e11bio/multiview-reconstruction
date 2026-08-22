@@ -22,9 +22,14 @@
  */
 package net.preibisch.mvrecon.process.interestpointregistration.global.linkremoval;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map.Entry;
 
 import net.imglib2.util.Pair;
@@ -50,10 +55,16 @@ public class MaxErrorLinkRemoval implements LinkRemovalStrategy
 	@Override
 	public Pair< Group< ViewId >, Group< ViewId > > removeLink( final TileConfiguration tc, final HashMap< ViewId, ? extends Tile< ? > > map )
 	{
+		// tc.getTiles() is a HashSet, so its order follows identity hash codes and differs
+		// from run to run. Both loops below keep the first of several equally bad candidates,
+		// so that order decides which link is amputated whenever two of them tie - and one
+		// different removal sends the rest of the solve down another path.
+		final List< Tile< ? > > tiles = orderedTiles( tc, map );
+
 		double maxError = 0.0;
 		Tile< ? > t1 = null;
 
-		for ( final Tile< ? > t : tc.getTiles() )
+		for ( final Tile< ? > t : tiles )
 		{
 			t.updateCost();
 			final double d = t.getDistance();
@@ -69,7 +80,7 @@ public class MaxErrorLinkRemoval implements LinkRemovalStrategy
 		Tile<?> worstTile1 = null;
 		Tile<?> worstTile2 = null;
 
-		for ( final Tile<?> t : tc.getTiles())
+		for ( final Tile<?> t : tiles )
 		{
 			//System.out.println( "Inspecting group: " + findGroup( t, map ) );
 
@@ -79,7 +90,8 @@ public class MaxErrorLinkRemoval implements LinkRemovalStrategy
 			if ( connected <= 1 )
 				continue;
 
-			final HashMap< Tile< ? >, ErrorMetric > metrics = new HashMap<>();
+			// insertion-ordered: the entries are read back below and the first best wins
+			final LinkedHashMap< Tile< ? >, ErrorMetric > metrics = new LinkedHashMap<>();
 
 			for ( final PointMatch pm : t.getMatches() )
 			{
@@ -146,6 +158,32 @@ public class MaxErrorLinkRemoval implements LinkRemovalStrategy
 		IOFunctions.println( new Date( System.currentTimeMillis() ) +  ": Removed link from " + groupA + " to " + groupB + " (error="+ worstInvScore + ")");
 
 		return new ValuePair< Group<ViewId>, Group<ViewId> >( groupA, groupB );
+	}
+
+	/**
+	 * The configuration's tiles in a stable order: by the {@link ViewId}s that map to them,
+	 * which is the only identity a {@link Tile} has here. Tiles shared by several views
+	 * (grouped solves) appear once, at their first view; any tile the map does not mention
+	 * keeps up the rear.
+	 */
+	private static List< Tile< ? > > orderedTiles( final TileConfiguration tc, final HashMap< ViewId, ? extends Tile< ? > > map )
+	{
+		final List< ViewId > viewIds = new ArrayList<>( map.keySet() );
+		Collections.sort( viewIds );
+
+		final LinkedHashSet< Tile< ? > > ordered = new LinkedHashSet<>();
+
+		for ( final ViewId viewId : viewIds )
+		{
+			final Tile< ? > tile = map.get( viewId );
+			if ( tile != null && tc.getTiles().contains( tile ) )
+				ordered.add( tile );
+		}
+
+		for ( final Tile< ? > tile : tc.getTiles() )
+			ordered.add( tile );
+
+		return new ArrayList<>( ordered );
 	}
 
 	public static Group< ViewId > findGroup( final Tile< ? > tile, final HashMap< ViewId, ? extends Tile< ? > > map )
