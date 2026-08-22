@@ -32,7 +32,9 @@ import static net.preibisch.mvrecon.fiji.spimdata.stitchingresults.XmlKeysStitch
 import static net.preibisch.mvrecon.fiji.spimdata.stitchingresults.XmlKeysStitchingResults.STITCHING_VS_A_TAG;
 import static net.preibisch.mvrecon.fiji.spimdata.stitchingresults.XmlKeysStitchingResults.STITCHING_VS_B_TAG;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -65,12 +67,33 @@ public class XmlIoStitchingResults extends XmlIoSingleton<StitchingResults>
 	{
 		final Element elem = super.toXml();
 
-		for ( final PairwiseStitchingResult< ViewId > sr : stitchingResults.getPairwiseResults().values() )
+		// the results live in a HashMap, so writing them straight out puts them in
+		// identity-hash order and the same data serialises differently on every run
+		final List< PairwiseStitchingResult< ViewId > > results =
+				new ArrayList<>( stitchingResults.getPairwiseResults().values() );
+
+		results.sort( Comparator
+				.comparing( ( PairwiseStitchingResult< ViewId > sr ) -> sortKey( sr.pair().getA() ) )
+				.thenComparing( sr -> sortKey( sr.pair().getB() ) ) );
+
+		for ( final PairwiseStitchingResult< ViewId > sr : results )
 			elem.addContent( pairwiseResultToXml( sr ) );
 
 		return elem;
 	}
 	
+	/** Lowest view of a group, zero-padded so that text order is numeric order. */
+	private static String sortKey( final Group< ViewId > group )
+	{
+		ViewId first = null;
+
+		for ( final ViewId viewId : group.getViews() )
+			if ( first == null || viewId.compareTo( first ) < 0 )
+				first = viewId;
+
+		return first == null ? "" : String.format( "%09d-%09d", first.getTimePointId(), first.getViewSetupId() );
+	}
+
 	public StitchingResults fromXml( final Element allStitchingResults ) throws SpimDataException
 	{
 		final StitchingResults stitchingResults = super.fromXml( allStitchingResults );
