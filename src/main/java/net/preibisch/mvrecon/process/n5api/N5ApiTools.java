@@ -43,6 +43,8 @@ import org.janelia.saalfeldlab.n5.DataType;
 import org.janelia.saalfeldlab.n5.DatasetAttributes;
 import org.janelia.saalfeldlab.n5.N5Writer;
 import org.janelia.saalfeldlab.n5.RawCompression;
+import org.janelia.saalfeldlab.n5.codec.BlockCodecInfo;
+import org.janelia.saalfeldlab.n5.codec.DatasetCodecInfo;
 import org.janelia.saalfeldlab.n5.codec.checksum.Crc32cChecksumCodec;
 import org.janelia.saalfeldlab.n5.hdf5.N5HDF5Writer;
 import org.janelia.saalfeldlab.n5.imglib2.N5Utils;
@@ -83,8 +85,28 @@ import net.preibisch.mvrecon.fiji.spimdata.imgloaders.OMEZarrAttributes;
 import net.preibisch.mvrecon.process.interestpointregistration.pairwise.constellation.grouping.Group;
 import util.Grid;
 
+import com.google.gson.JsonPrimitive;
+
 public class N5ApiTools
 {
+	/**
+	 * The attributes of a pyramid level without sharding: those of {@link N5Writer#createDataset(String, long[], int[],
+	 * DataType, Compression)}, with default value 0. n5-zarr 2 writes a zarr v2 array's fill_value from the default
+	 * value, which n5 4 leaves null unless given one, and fusion skips blocks no view overlaps, so a v2 render's empty
+	 * regions are missing chunks that zarr v2 readers fill from it (e11bio, pp-i51n4.1). N5's own attributes do not
+	 * record a default value, and n5-zarr's v3 writer defaults the fill to 0 already.
+	 */
+	private static DatasetAttributes levelAttributes(
+			final long[] dimensions,
+			final int[] blockSize,
+			final DataType dataType,
+			final Compression compression )
+	{
+		return new DatasetAttributes(
+				dimensions, blockSize, dataType, new JsonPrimitive( 0 ), (BlockCodecInfo)null, (DatasetCodecInfo[])null,
+				compression );
+	}
+
 	static final EnumSet< DataType > supportedDataTypes = EnumSet.of( UINT8, UINT16, FLOAT32 );
 
 	public static ViewId gridBlockToViewId( final long[][] gridBlock )
@@ -361,10 +383,7 @@ public class N5ApiTools
 		{
 			driverVolumeWriter.createDataset(
 					viewIdToDataset.apply( viewId, 0 ),
-					dimensionsS0,
-					blockSize,
-					dataType,
-					compression );
+					levelAttributes( dimensionsS0, blockSize, dataType, compression ) );
 		}
 
 		long[] previousDim = dimensionsS0.clone();
@@ -399,10 +418,7 @@ public class N5ApiTools
 			{
 				driverVolumeWriter.createDataset(
 						datasetLevel,
-						dim,
-						blockSize,
-						dataType,
-						compression );
+						levelAttributes( dim, blockSize, dataType, compression ) );
 			}
 
 			driverVolumeWriter.setAttribute( datasetLevel, "downsamplingFactors", downsamplings[ level ] );
