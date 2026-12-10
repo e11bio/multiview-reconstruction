@@ -11,7 +11,7 @@
 
 	<groupId>net.preibisch</groupId>
 	<artifactId>multiview-reconstruction</artifactId>
-	<version>9.1.4</version>
+	<version>9.1.4-e11.1</version>
 
 	<name>Multiview Reconstruction</name>
 	<description>Software for the reconstruction of multi-view microscopic acquisitions
@@ -117,7 +117,7 @@ like Selective Plane Illumination Microscopy (SPIM) Data.</description>
 		<bigdataviewer-core.version>10.6.12</bigdataviewer-core.version>
 		<multiview-simulation.version>0.3.1</multiview-simulation.version>
 
-		<mpicbg.version>1.6.6</mpicbg.version>
+		<mpicbg.version>1.6.7-e11.1</mpicbg.version>
 
 		<!-- N5 versions with Zarr v3 shard support (graduated from alpha) -->
 		<!-- See: https://imglib.github.io/imglib2-blog/posts/2025-12-22-n5-shard-dev/ -->
