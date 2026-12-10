@@ -37,8 +37,9 @@ public class RANSACParameters
 	public static int num_iterations = 10000;
 	public static int min_num_matches = 12;
 	public static boolean multi_consensus = false;
-	// advanced RANSAC parameters; defaults reproduce the previous behaviour (mpicbg's 5-arg filterRansac uses maxTrust 3.0)
-	public static double max_trust = 3.0;
+	// advanced RANSAC parameters; defaults reproduce the previous behaviour (mpicbg's 5-arg filterRansac uses maxTrust 4,
+	// AbstractModel.filterRansac; e11bio: upstream's 3.0 dropped matches it kept, pp-i51n4.1)
+	public static double max_trust = 4.0;
 	public static boolean filter_ransac = true;
 
 	protected double maxEpsilon, minInlierRatio, maxTrust;
