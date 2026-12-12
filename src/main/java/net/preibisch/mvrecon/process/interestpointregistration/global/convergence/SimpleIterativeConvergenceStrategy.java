@@ -55,7 +55,7 @@ public class SimpleIterativeConvergenceStrategy extends IterativeConvergenceStra
 	 * until the graph fragments. A floor above that residual stops the loop at the
 	 * outset rather than letting it eat the graph.
 	 */
-	final double minMaxError;
+	static double minMaxError;
 
 	public SimpleIterativeConvergenceStrategy(
 			final double maxAllowedError,
