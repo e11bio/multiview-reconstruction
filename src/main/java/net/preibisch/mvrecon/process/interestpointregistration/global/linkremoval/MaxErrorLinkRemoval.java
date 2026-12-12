@@ -59,7 +59,7 @@ public class MaxErrorLinkRemoval implements LinkRemovalStrategy
 		// from run to run. Both loops below keep the first of several equally bad candidates,
 		// so that order decides which link is amputated whenever two of them tie - and one
 		// different removal sends the rest of the solve down another path.
-		final List< Tile< ? > > tiles = orderedTiles( tc, map );
+		final List< Tile< ? > > tiles = new ArrayList<>( tc.getTiles() );
 
 		double maxError = 0.0;
 		Tile< ? > t1 = null;
@@ -91,7 +91,7 @@ public class MaxErrorLinkRemoval implements LinkRemovalStrategy
 				continue;
 
 			// insertion-ordered: the entries are read back below and the first best wins
-			final LinkedHashMap< Tile< ? >, ErrorMetric > metrics = new LinkedHashMap<>();
+			final HashMap< Tile< ? >, ErrorMetric > metrics = new HashMap<>();
 
 			for ( final PointMatch pm : t.getMatches() )
 			{
