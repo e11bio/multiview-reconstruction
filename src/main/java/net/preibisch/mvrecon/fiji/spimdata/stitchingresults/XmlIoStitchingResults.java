@@ -72,9 +72,6 @@ public class XmlIoStitchingResults extends XmlIoSingleton<StitchingResults>
 		final List< PairwiseStitchingResult< ViewId > > results =
 				new ArrayList<>( stitchingResults.getPairwiseResults().values() );
 
-		results.sort( Comparator
-				.comparing( ( PairwiseStitchingResult< ViewId > sr ) -> sortKey( sr.pair().getA() ) )
-				.thenComparing( sr -> sortKey( sr.pair().getB() ) ) );
 
 		for ( final PairwiseStitchingResult< ViewId > sr : results )
 			elem.addContent( pairwiseResultToXml( sr ) );
